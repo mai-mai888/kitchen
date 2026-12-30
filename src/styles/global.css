@@ -3,6 +3,7 @@
 @import "./components.css";
 @import "./motion.css";
 @import "./pages.css";
+@import "./catalog.css";
 
 :root {
   font-family: var(--font-sans);

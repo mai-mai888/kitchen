@@ -1,0 +1,24 @@
+.catalog-page { min-width: 0; }
+.category-grid, .catalog-recipe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.category-card, .catalog-recipe-card { min-width: 0; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-milk); box-shadow: 0 5px 16px rgba(148, 39, 91, .08); }
+.category-card { display: flex; flex-direction: column; padding: 0; text-align: left; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
+.category-cover, .catalog-recipe-photo { display: block; width: 100%; overflow: hidden; background: var(--color-blush-soft); }
+.category-cover { aspect-ratio: 4 / 3; }
+.category-cover img, .catalog-recipe-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.category-placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--color-rose-deep); background: linear-gradient(135deg, var(--color-blush-soft), var(--color-blush)); }
+.category-caption { display: flex; align-items: center; justify-content: space-between; gap: .35rem; width: 100%; padding: .8rem; color: var(--color-plum); }
+.category-caption strong, .catalog-recipe-info strong { font-family: var(--font-display); font-size: 1.12rem; overflow-wrap: anywhere; }
+.category-caption svg { flex-shrink: 0; color: var(--color-rose-deep); }
+.catalog-recipe-card { position: relative; }
+.catalog-recipe-main { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.catalog-recipe-photo { aspect-ratio: 4 / 3; }
+.catalog-recipe-info { display: grid; gap: .35rem; padding: .8rem; }
+.catalog-recipe-card .toggle-button { position: absolute; top: .45rem; right: .45rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; background: var(--color-milk); color: var(--color-rose-deep); }
+.category-card:focus-visible, .catalog-recipe-main:focus-visible { outline: 2px solid var(--color-rose-deep); outline-offset: 2px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .category-card:hover { transform: translateY(-3px); box-shadow: 0 9px 20px rgba(148, 39, 91, .15); }
+}
+@media (max-width: 480px) {
+  .category-grid, .catalog-recipe-grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .category-cover, .catalog-recipe-photo { aspect-ratio: 16 / 9; }
+}

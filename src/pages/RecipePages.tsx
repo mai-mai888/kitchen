@@ -5,11 +5,10 @@ import { Icon } from '../components/Icon'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { ToggleButton } from '../components/ToggleButton'
-import { AnimatedInView } from '../components/AnimatedInView'
 import { Pressable } from '../components/Pressable'
 
 export type Navigate = (screen: string) => void
-export const categories = ['Все', 'Завтрак', 'Обед', 'Ужин', 'Десерт'] as const
+export const categories = ['Завтрак', 'Обед', 'Ужин', 'Десерт'] as const
 
 export function PageTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return <div className="page-title"><p className="eyebrow">Уютная кухня</p><h1>{title}</h1><p>{subtitle}</p></div>
@@ -27,21 +26,69 @@ export function RecipeRow({ recipe, saved, onSave, navigate }: { recipe: Recipe;
 
 type RecipeActions = { saved: string[]; toggleSave: (id: string) => void; navigate: Navigate }
 
-export function Catalog(props: RecipeActions & { recipes?: Recipe[]; loading?: boolean }) {
+const categoryArt: Record<string, string> = {
+  'салаты': 'salads', 'салат': 'salads', 'супы': 'soups', 'суп': 'soups',
+  'десерты': 'desserts', 'десерт': 'desserts', 'домашние торты': 'cakes', 'торты': 'cakes',
+  'сыры': 'cheese', 'сыр': 'cheese', 'горячие блюда': 'mains', 'горячее': 'mains',
+  'обед': 'lunch', 'ужин': 'dinner', 'выпечка': 'baking', 'завтрак': 'breakfast',
+}
+function categoryIllustration(name: string) {
+  const key = name.trim().toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/\s+/g, ' ')
+  return `${import.meta.env.BASE_URL}category-art/${categoryArt[key] ?? 'default'}.svg`
+}
+
+function CatalogPhoto({ src, className }: { src?: string; className: string }) {
+  const [failedSrc, setFailedSrc] = useState<string>()
+  return <span className={className}>{src && failedSrc !== src
+    ? <img src={src} alt="" loading="lazy" onError={() => setFailedSrc(src)} />
+    : <span className="category-placeholder"><Icon name="recipes" size={34} /></span>}</span>
+}
+
+export function Catalog(props: RecipeActions & { recipes?: Recipe[]; categoryRecipes?: Recipe[]; loading?: boolean; categoryKey?: string }) {
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<string>('Все')
   const [time, setTime] = useState('any')
   const source = props.recipes ?? demoRecipes
-  const filtered = source.filter(r => (category === 'Все' || r.category === category) && (time === 'any' || r.minutes <= Number(time)) && `${r.title} ${r.ingredients.join(' ')}`.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru')))
-  return <div className="page-content inner-page">
-    <PageTitle title="Каталог рецептов" subtitle="Идеи для каждого настроения." />
-    <label className="search-field"><Icon name="search" size={19} /><input placeholder="Поиск блюда или продукта" value={query} onChange={e => setQuery(e.target.value)} /></label>
-    <div className="chip-row" aria-label="Категории">{categories.map(c => <Pressable key={c} className={`chip ${category === c ? 'chip--active' : ''}`} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</Pressable>)}</div>
-    <label className="field-label">Время приготовления<select value={time} onChange={e => setTime(e.target.value)}><option value="any">Любое время</option><option value="20">До 20 минут</option><option value="30">До 30 минут</option><option value="45">До 45 минут</option></select></label>
-    <div className="section-heading"><h2>Рецепты</h2><span className="small-label">{filtered.length} найдено</span></div>
+  // Only categories represented by published recipes are offered.
+  const categorySource = props.categoryRecipes ?? source
+  const groups = new Map<string, Recipe[]>()
+  for (const recipe of categorySource) {
+    const name = recipe.category?.trim()
+    if (!name) continue
+    const key = name.toLocaleLowerCase('ru').replace(/ё/g, 'е')
+    groups.set(key, [...(groups.get(key) ?? []), recipe])
+  }
+  const selected = props.categoryKey ? groups.get(props.categoryKey) : undefined
+  const categoryName = selected?.[0].category
+  const searching = !!query.trim() || time !== 'any'
+  const filtered = (props.categoryKey ? selected ?? [] : source).filter(r =>
+    (time === 'any' || r.minutes <= Number(time)) &&
+    `${r.title} ${r.ingredients.join(' ')}`.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru')))
+  return <div className="page-content inner-page catalog-page">
+    {props.categoryKey && <Button variant="outline" onClick={() => props.navigate('recipes')}>← Все категории</Button>}
+    <PageTitle title={props.categoryKey ? categoryName ?? 'Категория не найдена' : 'Каталог рецептов'} subtitle={props.categoryKey ? 'Рецепты этой категории.' : 'Выберите категорию или найдите блюдо.'} />
+    <label className="search-field"><Icon name="search" size={19} /><input aria-label="Поиск блюда или продукта" placeholder="Поиск блюда или продукта" value={query} onChange={e => setQuery(e.target.value)} /></label>
+    {(!props.categoryKey && !searching) ? <>
+      <div className="section-heading"><h2>Категории</h2></div>
+      <div className="category-grid">{Array.from(groups.entries()).map(([key, rows]) => {
+        return <Pressable key={key} className="category-card" onClick={() => props.navigate(`recipes/${encodeURIComponent(key)}`)}>
+          <span className="category-cover"><img src={categoryIllustration(rows[0].category)} alt="" loading="lazy" /></span>
+          <span className="category-caption"><strong>{rows[0].category}</strong><Icon name="arrow" size={17} /></span>
+        </Pressable>
+      })}</div>
+      {!groups.size && !props.loading && <p className="empty-state">Пока нет категорий с рецептами.</p>}
+    </> : <>
+      <label className="field-label">Время приготовления<select value={time} onChange={e => setTime(e.target.value)}><option value="any">Любое время</option><option value="20">До 20 минут</option><option value="30">До 30 минут</option><option value="45">До 45 минут</option></select></label>
+      <div className="section-heading"><h2>Рецепты</h2><span className="small-label">{filtered.length} найдено</span></div>
+      <div className="catalog-recipe-grid">{filtered.map(r => <Card key={r.id} className="catalog-recipe-card" interactive>
+        <Pressable className="catalog-recipe-main" onClick={() => props.navigate(`recipe/${r.id}`)}>
+          <CatalogPhoto src={r.image} className="catalog-recipe-photo" />
+          <span className="catalog-recipe-info"><strong>{r.title}</strong><span className="recipe-meta"><Icon name="clock" size={15} /> {r.minutes} мин</span></span>
+        </Pressable>
+        <ToggleButton checked={props.saved.includes(r.id)} label={`${props.saved.includes(r.id) ? 'Убрать' : 'Сохранить'}: ${r.title}`} onChange={() => props.toggleSave(r.id)}><Icon name="heart" size={20} /></ToggleButton>
+      </Card>)}</div>
+      {!filtered.length && !props.loading && <p className="empty-state">Ничего не найдено. Попробуйте другой поиск или фильтр.</p>}
+    </>}
     {props.loading && <p className="muted">Загружаем опубликованные рецепты…</p>}
-    <div className="stack">{filtered.map(r => <AnimatedInView key={r.id}><RecipeRow recipe={r} saved={props.saved.includes(r.id)} onSave={() => props.toggleSave(r.id)} navigate={props.navigate} /></AnimatedInView>)}</div>
-    {!filtered.length && !props.loading && <p className="empty-state">Ничего не найдено. Попробуйте другой поиск или фильтр.</p>}
   </div>
 }
 

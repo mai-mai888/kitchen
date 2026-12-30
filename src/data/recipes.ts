@@ -2,7 +2,7 @@ export type RecipeIngredient = { name: string; amount: number | null; unit: stri
 export type Recipe = {
   id: string
   title: string
-  category: 'Завтрак' | 'Обед' | 'Ужин' | 'Десерт'
+  category: string
   minutes: number
   ingredients: string[]
   description: string

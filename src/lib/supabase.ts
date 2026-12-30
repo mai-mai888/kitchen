@@ -28,7 +28,7 @@ export function mapRecipeRow(row: RecipeRow): Recipe {
     id: row.id,
     title: row.title,
     description: row.description,
-    category: (row.recipe_categories?.name || 'Ужин') as Recipe['category'],
+    category: row.recipe_categories?.name?.trim() ?? '',
     minutes: row.minutes,
     origin: row.origin,
     servings: row.servings,
