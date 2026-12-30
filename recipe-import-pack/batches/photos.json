@@ -1,0 +1,16 @@
+{
+  "source": "Wikimedia Commons API (imageinfo + extmetadata)",
+  "note": "The recipe pack currently contains one recipe, so this mapping includes one verified photo rather than adding recipes or inventing dish mappings. The existing borscht photo matches the Commons file listed below.",
+  "photos": [
+    {
+      "dish": "Постный борщ",
+      "fileName": "Borscht.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/5/50/Borscht.jpg",
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Borscht.jpg",
+      "author": "Peter Isotalo (Commons page identifies this creator in the description; machine-readable Artist field lists Karmosin~commonswiki as an assumed attribution based on copyright claims)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attributionRequired": true
+    }
+  ]
+}
